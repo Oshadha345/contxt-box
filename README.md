@@ -205,3 +205,8 @@ uv run contxtbox mcp --root "S:\Papers"
 ## License
 
 MIT. See [LICENSE](./LICENSE).
+
+## Release
+
+PyPI publishing is configured for Trusted Publishing through GitHub Actions. See
+[Production readiness](docs/PRODUCTION.md#public-release).

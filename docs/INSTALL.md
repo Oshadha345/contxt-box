@@ -74,3 +74,12 @@ uv run mypy src/contxtbox
 uv run pytest
 uv build
 ```
+
+## Install From PyPI
+
+After the first release is published:
+
+```bash
+uv tool install "contxt-box[media]"
+contxtbox --help
+```

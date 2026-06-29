@@ -47,3 +47,22 @@ Use `docling` when layout quality is more important than speed.
 - Use `extract-media` only for files that need full context.
 - Treat `partial` extraction status as usable but review warnings.
 - Keep `.contextbox/` local unless intentionally sharing context artifacts.
+
+## Public Release
+
+For PyPI publishing, ConTXT BOX uses PyPI Trusted Publishing through GitHub Actions.
+
+Before pushing a tag, configure a PyPI Trusted Publisher:
+
+- PyPI project: `contxt-box`
+- Owner: `Oshadha345`
+- Repository: `contxt-box`
+- Workflow: `publish-pypi.yml`
+- Environment: `pypi`
+
+Then publish by pushing a version tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```

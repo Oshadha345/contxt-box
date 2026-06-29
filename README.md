@@ -1,8 +1,6 @@
 <div align="center">
   <img src="./logo/logo.svg" alt="ConTXT BOX" width="720">
 
-  <h1>ConTXT BOX</h1>
-
   <p><strong>A local-first external context box for coding agents.</strong></p>
 
   <p>
@@ -206,6 +204,25 @@ uv run contxtbox mcp --root "S:\Papers"
 - MCP client recipes for Claude Code, Codex, Cursor, and others.
 - Safe apply/undo flow for reorganization.
 - Configurable ignore rules and extraction engine policy.
+
+## Contributing
+
+New ideas, bug fixes, documentation improvements, integration recipes, and production hardening work are welcome. Open an issue for discussion, or submit a focused pull request with a clear description, tests where relevant, and the verification commands you ran.
+
+Useful contribution areas:
+
+- MCP client setup recipes for more coding tools.
+- Better document/image extraction quality checks.
+- Faster indexing and retrieval for large workspaces.
+- Safer reorganization previews and apply/undo flows.
+- Clearer docs, examples, and real-world testing notes.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development checks.
+
+## Connect
+
+- Email: [samarakoonf@gmail.com](mailto:samarakoonf@gmail.com)
+- LinkedIn: [Oshadha Samarakoon](https://www.linkedin.com/in/oshadha-samarakoon-488638341/)
 
 ## License
 

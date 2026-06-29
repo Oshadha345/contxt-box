@@ -23,23 +23,17 @@ dependencies = [
   "orjson>=3.10.7",
   "structlog>=24.4.0",
   "mcp>=1.2.0",
+  "watchdog>=4.0.2",
 ]
 
 [project.optional-dependencies]
 media = [
   "markitdown[all]>=0.1.0",
-  "chunkr-ai>=0.1.0",
-  "faster-whisper>=1.0.3",
-  "pillow>=10.4.0",
-  "pytesseract>=0.3.13",
-  "ffmpeg-python>=0.2.0",
+  "docling>=2.0.0",
 ]
 vector = [
   "sentence-transformers>=3.0.1",
   "chromadb>=0.5.5",
-]
-watch = [
-  "watchdog>=4.0.2",
 ]
 dev = [
   "pytest>=8.3.2",
@@ -49,14 +43,9 @@ dev = [
 ]
 all = [
   "markitdown[all]>=0.1.0",
-  "chunkr-ai>=0.1.0",
-  "faster-whisper>=1.0.3",
-  "pillow>=10.4.0",
-  "pytesseract>=0.3.13",
-  "ffmpeg-python>=0.2.0",
+  "docling>=2.0.0",
   "sentence-transformers>=3.0.1",
   "chromadb>=0.5.5",
-  "watchdog>=4.0.2",
 ]
 
 [project.urls]

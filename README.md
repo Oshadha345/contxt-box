@@ -3,26 +3,15 @@
 
   <h1>ConTXT BOX</h1>
 
-  <p><strong>Local-first persistent context for long-running AI work.</strong></p>
+  <p><strong>A local-first external context box for coding agents.</strong></p>
 
   <p>
     <a href="https://github.com/Oshadha345/contxt-box/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Oshadha345/contxt-box/ci.yml?style=flat-square"></a>
     <a href="https://pypi.org/project/contxt-box/"><img alt="Python" src="https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
     <a href="https://github.com/modelcontextprotocol/python-sdk"><img alt="MCP" src="https://img.shields.io/badge/MCP-ready-111827?style=flat-square"></a>
-    <a href="https://github.com/microsoft/markitdown"><img alt="MarkItDown" src="https://img.shields.io/badge/MarkItDown-integrated-2563EB?style=flat-square"></a>
-    <a href="https://github.com/lumina-ai-inc/chunkr"><img alt="Chunkr" src="https://img.shields.io/badge/Chunkr-optional-7C3AED?style=flat-square"></a>
-    <a href="https://github.com/openai/whisper"><img alt="Whisper" src="https://img.shields.io/badge/Whisper-transcription-059669?style=flat-square"></a>
-    <a href="https://ffmpeg.org/"><img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-media-DC2626?style=flat-square"></a>
+    <a href="https://github.com/microsoft/markitdown"><img alt="MarkItDown" src="https://img.shields.io/badge/MarkItDown-primary-2563EB?style=flat-square"></a>
+    <a href="https://github.com/docling-project/docling"><img alt="Docling" src="https://img.shields.io/badge/Docling-primary-059669?style=flat-square"></a>
     <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-black?style=flat-square"></a>
-  </p>
-
-  <p>
-    <a href="#what-is-it">What is it?</a> /
-    <a href="#features">Features</a> /
-    <a href="#quick-start">Quick Start</a> /
-    <a href="#how-it-works">How It Works</a> /
-    <a href="#mcp-tools">MCP Tools</a> /
-    <a href="#roadmap">Roadmap</a>
   </p>
 </div>
 
@@ -30,109 +19,188 @@
 
 ## What Is It?
 
-ConTXT BOX turns a local folder into an MCP-compatible knowledge base for AI agents. It builds a cheap file index first, extracts expensive context only when requested, caches every extraction permanently, and preserves high-level chat state before useful decisions disappear from the active conversation.
+ConTXT BOX is a strict, local-first knowledge layer that sits beside any project or document folder. It gives coding agents such as Claude Code, Codex, Cursor, and other MCP clients a fast external memory: indexed filenames, folders, neighbors, summaries, cached document/image context, and durable chat preservation.
 
-The package name is `contxtbox`; the distribution and alternate CLI command are `contxt-box`.
+The design is intentionally narrow. Documents and images are the core path because they cover most real user context. Heavy extraction uses exactly one configured engine: [MarkItDown](https://github.com/microsoft/markitdown) or [Docling](https://github.com/docling-project/docling). No multi-tool fallback chain is used in core extraction.
 
 ## Features
 
-- Local-first `.contextbox/` memory layer with Git-friendly defaults.
-- Lazy metadata indexing for codebases, documents, images, audio, and video.
-- On-demand extraction through [MarkItDown](https://github.com/microsoft/markitdown), optional [Chunkr](https://github.com/lumina-ai-inc/chunkr), [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), and [FFmpeg](https://ffmpeg.org/).
-- Permanent JSON cache keyed by workspace-relative paths.
-- MCP tools for Claude Code, Cursor, and other MCP clients.
-- Preview-only reorganization plans before any file movement.
-- Ponytail and gstack inspired agent rules: minimal, structured, scoped, and easy to review.
+- Lazy indexing with `rel_path`, filename, folder, mtime, size, type, neighbors, folder summaries, and cheap file summaries.
+- On-demand extraction only through MarkItDown or Docling.
+- Permanent Markdown sidecars under `.contextbox/history/media/`.
+- MCP tools for coding agents.
+- Watchdog-based `watch` command for continuous index updates.
+- Preview-only smart reorganization.
+- Auto preservation into `.contextbox/CONTEXT.md` plus JSONL history.
 
 ## Quick Start
 
 ```bash
 uv sync
 uv run contxtbox --help
-uv run contxtbox init
-uv run contxtbox index
-uv run contxtbox search "authentication flow"
-uv run contxtbox pull-context "continue login feature"
-uv run contxtbox mcp
+uv run contxtbox init --root "S:\Papers"
+uv run contxtbox config-show --root "S:\Papers"
+uv run contxtbox index --root "S:\Papers"
+uv run contxtbox health --root "S:\Papers"
+uv run contxtbox search "computer vision" --root "S:\Papers"
 ```
 
-The command `uv run contxt-box --help` is also installed.
-
-Install the full media/vector stack when you need OCR, transcription, video processing, embeddings, or watch mode:
+Install the document/image engines:
 
 ```bash
-uv sync --extra all
+uv sync --extra media
 ```
+
+Extract one file with the strict default engine:
+
+```bash
+uv run contxtbox extract-media "Computer Vision\paper.pdf" --root "S:\Papers"
+```
+
+Use Docling explicitly:
+
+```bash
+uv run contxtbox extract-media "Computer Vision\paper.pdf" --root "S:\Papers" --engine docling
+```
+
+Watch a folder:
+
+```bash
+uv run contxtbox watch --root "S:\Papers"
+```
+
+Run production readiness checks:
+
+```bash
+uv run contxtbox health --root "S:\Papers" --fail-on-error
+```
+
+Show the effective workspace config:
+
+```bash
+uv run contxtbox config-show --root "S:\Papers"
+```
+
+Production and MCP setup guides:
+
+- [Installation](docs/INSTALL.md)
+- [Production readiness](docs/PRODUCTION.md)
+- [MCP client setup](docs/MCP_CLIENTS.md)
+- [Client verification](docs/CLIENT_VERIFICATION.md)
 
 ## How It Works
 
 ```text
 workspace/
-|-- source files, docs, media
 `-- .contextbox/
-    |-- index.json          lazy metadata index
-    |-- cache/              permanent extraction results
-    `-- preservation.jsonl  compact chat summaries
+    |-- index.json
+    |-- config.toml
+    |-- CONTEXT.md
+    |-- preservation.jsonl
+    `-- history/
+        `-- media/
+            `-- sanitized__file__path.context.md
 ```
 
-### Pipeline
+### Indexing Rules
 
-1. `init` creates the local runtime directory.
-2. `index` scans file metadata, hashes content, classifies media type, and skips `.git`, `.venv`, `node_modules`, and `.contextbox`.
-3. `search` performs fast metadata search without opening heavy files.
-4. `extract-media` resolves paths securely inside the workspace, then selects a lazy extractor:
-   - text/code: direct UTF-8 read for small files,
-   - PDF/documents: Chunkr when `CHUNKR_API_KEY` is set, otherwise MarkItDown,
-   - images: Pillow plus pytesseract OCR, with MarkItDown fallback,
-   - audio: faster-whisper,
-   - video: FFmpeg audio normalization plus faster-whisper.
-5. `pull-context` searches, extracts only matching files, and emits compact context blocks.
-6. `preserve` appends durable chat summaries to JSONL.
-7. `reorganize` returns a deterministic preview plan. It does not move files.
+`index`, `update_index`, and `watch` always record:
 
-## MCP Tools
+- `rel_path`
+- `filename`
+- `folder_path`
+- `mtime`
+- `size`
+- `file_type`
+- `neighbors`
+- `parent_folder_summary`
+- `last_indexed`
+- `context_summary`
 
-The MCP server exposes:
+The default summary is cheap and deterministic. It uses filename, folder name, and 5-7 nearby files. It does not open PDFs or images during indexing.
+
+### Configuration
+
+`init` creates `.contextbox/config.toml`:
+
+```toml
+extraction_engine = "markitdown"
+max_inline_bytes = 512000
+large_file_bytes = 50000000
+max_neighbors = 10
+debounce_seconds = 2.0
+
+ignored_dirs = [
+  ".git",
+  ".venv",
+  "node_modules",
+]
+
+priority_folders = [
+  "codebases/",
+  "research/",
+  "specs/",
+  "decisions/",
+  "assets/images/",
+]
+```
+
+Use `"docling"` when you want Docling as the strict extraction engine.
+
+### Extraction Rules
+
+Heavy extraction only happens when:
+
+- `extract-media path` is called,
+- or an MCP client calls `get_file(path, depth="full")`.
+
+The result is cached as Markdown in `.contextbox/history/media/`, and `index.json` receives:
+
+- `extracted_at`
+- `context_ref`
+- `extraction_method`
+- `extraction_status`
+- `extraction_warnings`
+- `extraction_duration_seconds`
+
+Sidecars include the same audit header before extracted content. Status values are conservative:
+`success`, `partial`, `metadata-only`, or `cached`.
+
+### MCP Tools
 
 - `update_index()`
+- `health()`
 - `search(query, limit=10)`
-- `get_file(path, depth=0)`
+- `get_file(path, depth="metadata" | "full")`
 - `pull_context(task, limit=5)`
 - `extract_media(path, force=false)`
 - `reorganize(instruction)`
 - `auto_preserve_context(summary, metadata=null)`
 
-Start it with:
+Start the MCP server:
 
 ```bash
-uv run contxtbox mcp
+uv run contxtbox mcp --root "S:\Papers"
 ```
 
 ## Attribution
 
-ConTXT BOX integrates with or is inspired by these projects:
-
 - [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk), MIT.
 - [MarkItDown](https://github.com/microsoft/markitdown), MIT.
-- [Chunkr](https://github.com/lumina-ai-inc/chunkr), AGPL-3.0 or commercial for the server; [`chunkr-ai`](https://pypi.org/project/chunkr-ai/) Python client is MIT.
-- [faster-whisper](https://github.com/SYSTRAN/faster-whisper), MIT, and [OpenAI Whisper](https://github.com/openai/whisper), MIT.
-- [ffmpeg-python](https://github.com/kkroening/ffmpeg-python), Apache-2.0, and [FFmpeg](https://www.ffmpeg.org/legal.html), LGPL/GPL depending on build flags.
-- [Pillow](https://github.com/python-pillow/Pillow), PIL-style license.
-- [pytesseract](https://github.com/madmaze/pytesseract) and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), Apache-2.0.
+- [Docling](https://github.com/docling-project/docling), MIT.
+- [watchdog](https://github.com/gorakhargosh/watchdog), Apache-2.0.
 - [sentence-transformers](https://github.com/huggingface/sentence-transformers), Apache-2.0 library with model-specific licenses.
 - [ChromaDB](https://github.com/chroma-core/chroma), Apache-2.0.
-- [watchdog](https://github.com/gorakhargosh/watchdog), Apache-2.0.
-- [gstack](https://github.com/garrytan/gstack), MIT, as developer workflow inspiration.
-- [Ponytail](https://github.com/DietrichGebert/ponytail), MIT, as minimal agent behavior inspiration.
+- [gstack](https://github.com/garrytan/gstack), MIT, as workflow inspiration.
+- [Ponytail](https://github.com/DietrichGebert/ponytail), MIT, as minimal-agent behavior inspiration.
 
 ## Roadmap
 
-- Strict CLI and MCP contracts.
-- Watch mode with watchdog debounce.
-- ChromaDB-backed semantic retrieval.
-- Rich Chunkr layout chunks with bounding boxes.
+- Stronger semantic search over sidecars.
+- Reorganization scoring based on folder summaries and neighbor cues.
+- MCP client recipes for Claude Code, Codex, Cursor, and others.
 - Safe apply/undo flow for reorganization.
-- First-class agent chat preservation triggers.
+- Configurable ignore rules and extraction engine policy.
 
 ## License
 

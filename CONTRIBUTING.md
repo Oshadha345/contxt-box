@@ -10,6 +10,7 @@ uv run pytest
 uv run ruff check .
 uv run black --check .
 uv run mypy src/contxtbox
+uv build
 ```
 
 ## Standards

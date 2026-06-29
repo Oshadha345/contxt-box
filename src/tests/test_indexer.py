@@ -22,4 +22,20 @@ def test_search_matches_path(tmp_path: Path) -> None:
 
     results = Indexer(config).search("auth")
 
-    assert [record.path for record in results] == ["auth.py"]
+    assert [record.rel_path for record in results] == ["auth.py"]
+
+
+def test_indexer_records_neighbors_and_context_summary(tmp_path: Path) -> None:
+    docs = tmp_path / "research"
+    docs.mkdir()
+    (docs / "paper.pdf").write_bytes(b"%PDF")
+    (docs / "notes.md").write_text("notes", encoding="utf-8")
+
+    index = Indexer(AppConfig.for_root(tmp_path)).update()
+    record = index.files["research/paper.pdf"]
+
+    assert record.filename == "paper.pdf"
+    assert record.folder_path == "research"
+    assert record.neighbors == ["notes.md"]
+    assert "paper.pdf" in record.context_summary
+    assert "research" in index.folders

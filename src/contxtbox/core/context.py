@@ -21,9 +21,9 @@ class ContextPuller:
         blocks: list[str] = []
         for record in records:
             try:
-                extracted = extractor.extract(record.path)
+                extracted = extractor.extract(record.rel_path)
                 content = extracted.content[:4000]
             except Exception as exc:
                 content = f"Extraction failed: {exc}"
-            blocks.append(f"## {record.path}\n\n{content}")
+            blocks.append(f"## {record.rel_path}\n\n{content}")
         return "\n\n---\n\n".join(blocks)

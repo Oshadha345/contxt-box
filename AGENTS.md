@@ -1,55 +1,77 @@
 # AGENTS.md
 
-ConTXT BOX agents work in a Ponytail plus gstack style: strict, minimal, scoped, and structured. Prefer small, verifiable changes over broad rewrites.
+ConTXT BOX agents follow a strict Ponytail plus gstack style: minimal, structured, scoped, and reliable. The product goal is an external context box that connects any local folder to coding assistants through CLI and MCP.
 
-## Operating Rules
+## Non-Negotiable Scope
 
-- Inspect `git status --short` before edits.
-- Do not revert user or peer-agent changes.
-- Keep implementation and documentation claims aligned.
-- Use full type hints, Google-style docstrings, structured logging, and secure path handling.
-- Keep heavy media integrations lazy imported so the CLI remains fast.
-- Preserve attribution links when mentioning upstream tools.
+- Core heavy extraction has exactly two supported engines: MarkItDown and Docling.
+- Do not add fallback chains across OCR, audio, video, Whisper, FFmpeg, Chunkr, or vision APIs unless the product scope is explicitly changed.
+- Indexing must stay lazy. Do not open or parse heavy documents/images during `index` or watchdog updates.
+- Heavy extraction happens only through `extract-media` or MCP `get_file(path, depth="full")`.
+- Never overwrite user files. Store generated context only under `.contextbox/`.
 
-## Architecture
+## Index Contract
 
-- CLI entry: `src/contxtbox/cli.py`
-- Config: `src/contxtbox/config.py`
-- Core: `src/contxtbox/core/`
-- MCP tools/server: `src/contxtbox/mcp/`
-- Media adapters: `src/contxtbox/media/`
-- Storage helpers: `src/contxtbox/storage/`
-- Path/logging utilities: `src/contxtbox/utils/`
-- Tests: `src/tests/`
+Every indexed file must include:
 
-## Pipeline Contract
+- `rel_path`
+- `filename`
+- `folder_path`
+- `mtime`
+- `size`
+- `file_type`
+- `neighbors`
+- `parent_folder_summary`
+- `last_indexed`
+- `context_summary`
 
-1. Index cheaply first.
-2. Extract lazily on demand.
-3. Cache permanent extraction results.
-4. Preserve high-level chat context as structured JSONL.
-5. Reorganize only through previews until an explicit apply flow exists.
-6. Return concise MCP results suitable for agent context windows.
+Cheap `context_summary` must be based on filename, folder, and neighbors only. It should be 1-2 concise sentences and avoid wild speculation.
 
-## External Tools
+## Configuration Contract
 
-- MarkItDown is the broad document fallback.
-- Chunkr is optional and requires `CHUNKR_API_KEY`; respect AGPL/commercial server licensing.
-- faster-whisper handles local transcription.
-- FFmpeg is an external binary dependency; `ffmpeg-python` is only a wrapper.
-- Pillow and pytesseract provide offline OCR.
-- sentence-transformers and ChromaDB are planned for semantic retrieval.
-- watchdog is planned for watch-mode indexing.
+- `init` must create `.contextbox/config.toml` if it is missing.
+- Runtime behavior must load `.contextbox/config.toml` through `AppConfig.for_root`.
+- Configurable settings include extraction engine, ignore directories, priority folders,
+  max neighbors, inline byte limit, large file limit, and watchdog debounce.
+- Do not add hidden behavior that bypasses the workspace config.
+
+## Folder And Neighbor Rules
+
+- Every folder gets a lightweight summary based on its name and top-level files.
+- Every file records up to 10 sibling files.
+- File summaries should use 5-7 nearby files as context cues.
+- Prioritize special folders in indexing order: `codebases/`, `research/`, `specs/`, `decisions/`, `assets/images/`.
+
+## Extraction Contract
+
+- Cache sidecars at `.contextbox/history/media/<sanitized_path>.context.md`.
+- After extraction, update `index.json` with `extracted_at`, `context_ref`,
+  `extraction_method`, `extraction_status`, `extraction_warnings`, and
+  `extraction_duration_seconds`.
+- Capture engine warnings and noisy stdout/stderr as structured audit metadata.
+- Large files over 50 MB get metadata-only sidecars unless explicit chunked extraction is implemented later.
+- The configured engine is strict. If Docling is selected and fails, report the failure. Do not silently switch to MarkItDown.
+
+## Watchdog Contract
+
+- `watch` uses watchdog to debounce filesystem changes.
+- Watch updates must call the same incremental indexer as `update_index`.
+- Ignore `.git/`, `.contextbox/`, virtual environments, caches, and dependency folders.
+
+## Preservation Contract
+
+- Preserve high-level chat context into `.contextbox/CONTEXT.md`.
+- Also append structured records to `.contextbox/preservation.jsonl`.
+- Capture decisions, open items, progress, and file/media references.
 
 ## Verification
 
-Run:
-
 ```bash
 uv sync
-uv sync --extra dev
-uv sync --extra all
+uv sync --extra media
 uv run contxtbox --help
+uv run contxtbox health --root .
+uv run contxtbox config-show --root .
 uv run pytest
 uv run ruff check .
 uv run black --check .

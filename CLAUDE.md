@@ -4,6 +4,7 @@ Use ConTXT BOX through the MCP server or CLI.
 
 ```bash
 uv run contxtbox init
+uv run contxtbox health
 uv run contxtbox index
 uv run contxtbox mcp
 ```

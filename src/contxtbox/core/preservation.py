@@ -32,4 +32,7 @@ class PreservationStore:
             "metadata": metadata or {},
         }
         append_jsonl(self.config.preservation_path, record)
+        self.config.context_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.config.context_path.open("a", encoding="utf-8") as file:
+            file.write(f"\n## {record['timestamp']}\n\n{record['summary']}\n")
         return record

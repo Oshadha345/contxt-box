@@ -26,12 +26,17 @@ def run_server(root: Path | None = None) -> None:
         return service.update_index()
 
     @server.tool()
+    def health() -> dict[str, Any]:
+        """Run ConTXT BOX operational readiness checks."""
+        return service.health()
+
+    @server.tool()
     def search(query: str, limit: int = 10) -> list[dict[str, Any]]:
         """Search indexed workspace metadata."""
         return service.search(query, limit)
 
     @server.tool()
-    def get_file(path: str, depth: int = 0) -> dict[str, Any]:
+    def get_file(path: str, depth: str = "metadata") -> dict[str, Any]:
         """Return secure file metadata for a workspace path."""
         return service.get_file(path, depth)
 

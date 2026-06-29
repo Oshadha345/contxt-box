@@ -7,6 +7,7 @@ from typing import Any
 
 from contxtbox.config import AppConfig
 from contxtbox.core.context import ContextPuller
+from contxtbox.core.health import HealthChecker
 from contxtbox.core.indexer import Indexer
 from contxtbox.core.preservation import PreservationStore
 from contxtbox.core.reorg import Reorganizer
@@ -30,24 +31,30 @@ class ToolService:
             "updated_at": index.updated_at.isoformat(),
         }
 
+    def health(self) -> dict[str, Any]:
+        """Run operational readiness checks."""
+        return HealthChecker(self.config).run()
+
     def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
         """Search indexed files."""
         return [
             record.model_dump(mode="json") for record in Indexer(self.config).search(query, limit)
         ]
 
-    def get_file(self, path: str, depth: int = 0) -> dict[str, Any]:
-        """Return file metadata and optionally nearby directory entries."""
+    def get_file(self, path: str, depth: str = "metadata") -> dict[str, Any]:
+        """Return metadata or full extracted context for a workspace path."""
         resolved = resolve_workspace_path(self.config.root, path)
         if not resolved.exists():
             msg = f"path does not exist: {path}"
             raise FileNotFoundError(msg)
+        if resolved.is_file() and depth == "full":
+            return self.extract_media(path)
         data: dict[str, Any] = {
             "path": resolved.relative_to(self.config.root).as_posix(),
             "is_file": resolved.is_file(),
             "size": resolved.stat().st_size if resolved.is_file() else None,
         }
-        if depth > 0 and resolved.is_dir():
+        if depth != "metadata" and resolved.is_dir():
             data["children"] = sorted(child.name for child in resolved.iterdir())
         return data
 

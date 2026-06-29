@@ -18,14 +18,37 @@ class FileRecord(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    path: str
+    rel_path: str
+    filename: str
+    folder_path: str
+    mtime: float
     size: int
-    modified_ns: int
+    file_type: str
+    neighbors: list[str] = Field(default_factory=list)
+    parent_folder_summary: str | None = None
+    last_indexed: datetime = Field(default_factory=utc_now)
+    context_summary: str
     suffix: str
     media_type: str
     sha256: str
-    extracted: bool = False
-    summary: str | None = None
+    extracted_at: datetime | None = None
+    context_ref: str | None = None
+    extraction_method: str | None = None
+    extraction_status: str | None = None
+    extraction_warnings: list[str] = Field(default_factory=list)
+    extraction_duration_seconds: float | None = None
+
+
+class FolderRecord(BaseModel):
+    """Indexed lightweight summary for a folder."""
+
+    model_config = ConfigDict(frozen=True)
+
+    rel_path: str
+    name: str
+    top_level_files: list[str] = Field(default_factory=list)
+    summary: str
+    updated_at: datetime = Field(default_factory=utc_now)
 
 
 class WorkspaceIndex(BaseModel):
@@ -36,6 +59,7 @@ class WorkspaceIndex(BaseModel):
     version: int = 1
     root: str
     updated_at: datetime = Field(default_factory=utc_now)
+    folders: dict[str, FolderRecord] = Field(default_factory=dict)
     files: dict[str, FileRecord] = Field(default_factory=dict)
 
 
@@ -46,8 +70,12 @@ class ExtractionResult(BaseModel):
 
     path: str
     extractor: str
+    status: str
+    warnings: list[str] = Field(default_factory=list)
+    duration_seconds: float
     content: str
-    metadata: dict[str, str] = Field(default_factory=dict)
+    context_ref: str
+    metadata: dict[str, str | int | float | bool] = Field(default_factory=dict)
     cached_at: datetime = Field(default_factory=utc_now)
 
 
@@ -78,8 +106,6 @@ def media_type_for(path: Path) -> str:
         "text": {".md", ".txt", ".rst", ".json", ".yaml", ".yml", ".toml", ".xml", ".csv"},
         "document": {".pdf", ".docx", ".pptx", ".xlsx", ".html", ".htm"},
         "image": {".png", ".jpg", ".jpeg", ".webp", ".tiff", ".bmp", ".gif"},
-        "audio": {".mp3", ".wav", ".m4a", ".flac", ".ogg"},
-        "video": {".mp4", ".mov", ".mkv", ".webm", ".avi"},
     }
     for media_type, suffixes in suffix_groups.items():
         if suffix in suffixes:

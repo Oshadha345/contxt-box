@@ -22,11 +22,11 @@ class Reorganizer:
         operations: list[ReorgOperation] = []
         for record in files:
             group = record.media_type
-            destination = Path("organized") / group / Path(record.path).name
-            if Path(record.path).as_posix() != destination.as_posix():
+            destination = Path("organized") / group / Path(record.rel_path).name
+            if Path(record.rel_path).as_posix() != destination.as_posix():
                 operations.append(
                     ReorgOperation(
-                        source=record.path,
+                        source=record.rel_path,
                         destination=destination.as_posix(),
                         reason=f"group by media type '{group}'",
                     )

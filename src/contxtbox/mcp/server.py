@@ -21,6 +21,11 @@ def run_server(root: Path | None = None) -> None:
     server = FastMCP("contxtbox")
 
     @server.tool()
+    def server_info() -> dict[str, Any]:
+        """Return MCP server process info, including fixed active root."""
+        return service.server_info()
+
+    @server.tool()
     def update_index() -> dict[str, Any]:
         """Update the lazy workspace index."""
         return service.update_index()

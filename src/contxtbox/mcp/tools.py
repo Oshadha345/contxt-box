@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from contxtbox import __version__
 from contxtbox.config import AppConfig
 from contxtbox.core.context import ContextPuller
 from contxtbox.core.health import HealthChecker
@@ -21,6 +23,20 @@ class ToolService:
     def __init__(self, config: AppConfig) -> None:
         """Initialize service dependencies."""
         self.config = config
+        self.started_at = datetime.now(tz=UTC)
+
+    def server_info(self) -> dict[str, Any]:
+        """Return immutable MCP server process information."""
+        return {
+            "name": "contxtbox",
+            "version": __version__,
+            "root": str(self.config.root),
+            "context_dir": str(self.config.context_dir),
+            "config_path": str(self.config.config_path),
+            "started_at": self.started_at.isoformat(),
+            "root_lifecycle": "fixed-at-process-start",
+            "restart_required_after_config_change": True,
+        }
 
     def update_index(self) -> dict[str, Any]:
         """Update the workspace index."""

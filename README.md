@@ -169,6 +169,7 @@ Sidecars include the same audit header before extracted content. Status values a
 ### MCP Tools
 
 - `update_index()`
+- `server_info()`
 - `health()`
 - `search(query, limit=10)`
 - `get_file(path, depth="metadata" | "full")`

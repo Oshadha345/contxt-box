@@ -11,6 +11,9 @@ uv run contxtbox index --root "S:\Papers"
 uv run contxtbox watch --root "S:\Papers"
 ```
 
+For Codex MCP, prefer project-scoped `.codex/config.toml` and omit `--root`.
+ConTXT BOX then uses the Codex project working directory as the context root.
+
 ## Required Checks
 
 Before connecting a coding assistant, `health` should report `status: ok`.
@@ -36,6 +39,7 @@ max_inline_bytes = 512000
 large_file_bytes = 50000000
 max_neighbors = 10
 debounce_seconds = 2.0
+auto_watch = true
 ```
 
 Use `docling` when layout quality is more important than speed.

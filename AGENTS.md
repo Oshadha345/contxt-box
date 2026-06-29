@@ -32,7 +32,7 @@ Cheap `context_summary` must be based on filename, folder, and neighbors only. I
 - `init` must create `.contextbox/config.toml` if it is missing.
 - Runtime behavior must load `.contextbox/config.toml` through `AppConfig.for_root`.
 - Configurable settings include extraction engine, ignore directories, priority folders,
-  max neighbors, inline byte limit, large file limit, and watchdog debounce.
+  max neighbors, inline byte limit, large file limit, watchdog debounce, and auto-watch.
 - Do not add hidden behavior that bypasses the workspace config.
 
 ## Folder And Neighbor Rules
@@ -55,6 +55,7 @@ Cheap `context_summary` must be based on filename, folder, and neighbors only. I
 ## Watchdog Contract
 
 - `watch` uses watchdog to debounce filesystem changes.
+- MCP starts a non-blocking watchdog for the active root by default when `auto_watch = true`.
 - Watch updates must call the same incremental indexer as `update_index`.
 - Ignore `.git/`, `.contextbox/`, virtual environments, caches, and dependency folders.
 

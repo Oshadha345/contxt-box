@@ -20,10 +20,11 @@ from contxtbox.utils.paths import resolve_workspace_path
 class ToolService:
     """Application service used by CLI and MCP transports."""
 
-    def __init__(self, config: AppConfig) -> None:
+    def __init__(self, config: AppConfig, watcher_enabled: bool = False) -> None:
         """Initialize service dependencies."""
         self.config = config
         self.started_at = datetime.now(tz=UTC)
+        self.watcher_enabled = watcher_enabled
 
     def server_info(self) -> dict[str, Any]:
         """Return immutable MCP server process information."""
@@ -36,6 +37,7 @@ class ToolService:
             "started_at": self.started_at.isoformat(),
             "root_lifecycle": "fixed-at-process-start",
             "restart_required_after_config_change": True,
+            "watcher_enabled": self.watcher_enabled,
         }
 
     def update_index(self) -> dict[str, Any]:

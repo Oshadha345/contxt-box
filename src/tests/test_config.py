@@ -19,6 +19,7 @@ max_inline_bytes = 128
 large_file_bytes = 1024
 max_neighbors = 2
 debounce_seconds = 3.5
+auto_watch = false
 ignored_dirs = ["skipme"]
 priority_folders = ["research/"]
 """.strip(),
@@ -32,6 +33,7 @@ priority_folders = ["research/"]
     assert config.large_file_bytes == LARGE_FILE_BYTES
     assert config.max_neighbors == MAX_NEIGHBORS
     assert config.debounce_seconds == DEBOUNCE_SECONDS
+    assert config.auto_watch is False
     assert config.ignored_dirs == ("skipme",)
     assert config.priority_folders == ("research/",)
 

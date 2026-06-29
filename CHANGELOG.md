@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- MCP now supports the intuitive current-working-directory root path when `--root` is omitted.
+- MCP starts a background watchdog by default for the active root when `auto_watch = true`.
+- Document project-scoped Codex MCP config as the recommended setup.
+
 ## 0.1.1
 
 - Add MCP `server_info()` tool to report the active fixed root and restart requirement.

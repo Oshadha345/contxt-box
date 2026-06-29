@@ -40,6 +40,7 @@ class AppConfig(BaseModel):
     large_file_bytes: int = Field(default=50_000_000, ge=1)
     max_neighbors: int = Field(default=10, ge=0, le=50)
     debounce_seconds: float = Field(default=2.0, ge=0.5, le=60.0)
+    auto_watch: bool = True
     cache_version: int = Field(default=2, ge=1)
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     extraction_engine: str = Field(default="markitdown", pattern="^(markitdown|docling)$")
@@ -118,6 +119,7 @@ max_inline_bytes = {config.max_inline_bytes}
 large_file_bytes = {config.large_file_bytes}
 max_neighbors = {config.max_neighbors}
 debounce_seconds = {config.debounce_seconds}
+auto_watch = {str(config.auto_watch).lower()}
 
 ignored_dirs = [
 {ignored}

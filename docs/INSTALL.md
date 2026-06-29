@@ -30,6 +30,15 @@ uv run contxtbox health --root /path/to/workspace --fail-on-error
 uv run contxtbox index --root /path/to/workspace
 ```
 
+If you run commands from inside the workspace, `--root` is optional:
+
+```bash
+cd /path/to/workspace
+uv run contxtbox init
+uv run contxtbox health --fail-on-error
+uv run contxtbox index
+```
+
 On Windows:
 
 ```powershell

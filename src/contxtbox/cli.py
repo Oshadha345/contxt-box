@@ -198,11 +198,15 @@ def watch(
 @app.command()
 def mcp(
     root: Annotated[Path | None, typer.Option(help="Workspace root.")] = None,
+    watch: Annotated[
+        bool | None,
+        typer.Option(help="Start background watchdog indexing for the active root."),
+    ] = None,
     verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False,
 ) -> None:
     """Start the ConTXT BOX MCP server over stdio."""
     config = _config(root, verbose)
-    run_server(config.root)
+    run_server(config.root, watch=watch)
 
 
 if __name__ == "__main__":

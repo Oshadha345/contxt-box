@@ -45,6 +45,8 @@ uv run contxtbox health --root "S:\Papers"
 uv run contxtbox search "computer vision" --root "S:\Papers"
 ```
 
+When commands are run from inside the target workspace, `--root` can be omitted.
+
 Install the document/image engines:
 
 ```bash
@@ -129,6 +131,7 @@ max_inline_bytes = 512000
 large_file_bytes = 50000000
 max_neighbors = 10
 debounce_seconds = 2.0
+auto_watch = true
 
 ignored_dirs = [
   ".git",

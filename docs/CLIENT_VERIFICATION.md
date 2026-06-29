@@ -33,6 +33,7 @@ then call pull_context for "understand this workspace".
 Expected tools:
 
 - `server_info`
+- `set_root`
 - `health`
 - `update_index`
 - `search`
@@ -46,6 +47,7 @@ Expected tools:
 
 - `health.status` is `ok`.
 - `server_info.root` matches the expected workspace.
+- `set_root` can switch to another explicit workspace when the user asks.
 - `update_index` returns a nonzero file count for nonempty folders.
 - `search` returns indexed records.
 - `get_file(path, depth="metadata")` returns metadata only.

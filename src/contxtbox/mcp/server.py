@@ -6,11 +6,8 @@ from pathlib import Path
 from typing import Any
 
 from mcp.server.fastmcp import FastMCP
-from watchdog.observers.api import BaseObserver
 
 from contxtbox.config import AppConfig
-from contxtbox.core.indexer import Indexer
-from contxtbox.core.watcher import start_workspace_watcher
 from contxtbox.mcp.tools import ToolService
 
 
@@ -20,20 +17,18 @@ def run_server(root: Path | None = None, watch: bool | None = None) -> None:
     Args:
         root: Workspace root. Defaults to the current directory.
     """
-    config = AppConfig.for_root(root or Path.cwd())
-    should_watch = config.auto_watch if watch is None else watch
-    observer: BaseObserver | None = None
-    if should_watch:
-        config.context_dir.mkdir(parents=True, exist_ok=True)
-        Indexer(config).update()
-        observer = start_workspace_watcher(config, debounce_seconds=config.debounce_seconds)
-    service = ToolService(config, watcher_enabled=observer is not None)
+    service = ToolService(AppConfig.for_root(root or Path.cwd()), watch=watch)
     server = FastMCP("contxtbox")
 
     @server.tool()
     def server_info() -> dict[str, Any]:
         """Return MCP server process info, including fixed active root."""
         return service.server_info()
+
+    @server.tool()
+    def set_root(root: str, index: bool = True) -> dict[str, Any]:
+        """Switch the active ConTXT BOX root during this chat."""
+        return service.set_root(root, index=index)
 
     @server.tool()
     def update_index() -> dict[str, Any]:
@@ -80,6 +75,4 @@ def run_server(root: Path | None = None, watch: bool | None = None) -> None:
     try:
         server.run()
     finally:
-        if observer is not None:
-            observer.stop()
-            observer.join(timeout=5)
+        service.close()

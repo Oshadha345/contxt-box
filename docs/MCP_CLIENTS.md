@@ -3,9 +3,11 @@
 ConTXT BOX runs as an MCP stdio server. If `--root` is omitted, it uses the
 MCP process current working directory as the context root.
 
-Important lifecycle rule: the active `--root` is fixed when the MCP process
-starts. If you change Codex `config.toml`, restart the Codex session or MCP
-server before expecting the new root to apply.
+Root behavior:
+
+- If `--root` is omitted, ConTXT BOX uses the MCP process current working directory.
+- If a user asks to switch roots during a chat, call `set_root(path)`.
+- `set_root(path)` initializes `.contextbox`, updates the index, and restarts the watcher for that root.
 
 Recommended Codex setup: use a project-scoped `.codex/config.toml` and omit
 `--root`. Then each project naturally uses its own folder as the ConTXT root.
@@ -85,12 +87,19 @@ then search and pull_context before reading individual files. Use get_file with
 depth="full" only when full document/image context is needed.
 ```
 
+Better first prompt:
+
+```text
+Use contxtbox. First call server_info. If I did not specify a context root,
+use the current root. If I give a different root later, call set_root with that
+path, then health and update_index.
+```
+
 ## Root Changes
 
-For stdio MCP servers, Codex starts the server as a child process. ConTXT BOX
-loads the active root at process startup. If `--root` is omitted, it uses the
-process current working directory. If `--root` is provided, it uses that fixed
-path:
+For stdio MCP servers, Codex starts the server as a child process. If `--root`
+is omitted, ConTXT BOX uses the process current working directory. If `--root`
+is provided, it starts with that path:
 
 ```toml
 [mcp_servers.contxtbox]
@@ -105,21 +114,27 @@ args = [
 ]
 ```
 
-If this value changes from `S:\Papers` to `M:\FYP`, the already-running server
-will still report `S:\Papers` until Codex restarts the MCP server. Use:
+To switch during a chat, ask the agent to call:
+
+```text
+set_root("M:\\FYP")
+```
+
+Use:
 
 ```text
 /mcp
 ```
 
-to inspect the active server, then restart the Codex session after config
-changes. The `server_info` and `health` tools both report the active root.
+to inspect MCP servers. The `server_info` and `health` tools both report the
+active root.
 
 ## Watch Mode
 
 The MCP server starts a background watchdog by default for the active root. The
-initial index is updated at MCP startup, then filesystem changes are debounced
-and re-indexed. Disable this per workspace in `.contextbox/config.toml`:
+initial index is updated at MCP startup and after `set_root`, then filesystem
+changes are debounced and re-indexed. Disable this per workspace in
+`.contextbox/config.toml`:
 
 ```toml
 auto_watch = false

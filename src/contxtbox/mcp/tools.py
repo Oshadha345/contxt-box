@@ -6,13 +6,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from watchdog.observers.api import BaseObserver
+
 from contxtbox import __version__
-from contxtbox.config import AppConfig
+from contxtbox.config import AppConfig, default_config_toml
 from contxtbox.core.context import ContextPuller
 from contxtbox.core.health import HealthChecker
 from contxtbox.core.indexer import Indexer
 from contxtbox.core.preservation import PreservationStore
 from contxtbox.core.reorg import Reorganizer
+from contxtbox.core.watcher import start_workspace_watcher
 from contxtbox.media.extractor import MediaExtractor
 from contxtbox.utils.paths import resolve_workspace_path
 
@@ -20,11 +23,13 @@ from contxtbox.utils.paths import resolve_workspace_path
 class ToolService:
     """Application service used by CLI and MCP transports."""
 
-    def __init__(self, config: AppConfig, watcher_enabled: bool = False) -> None:
+    def __init__(self, config: AppConfig, watch: bool | None = None) -> None:
         """Initialize service dependencies."""
         self.config = config
         self.started_at = datetime.now(tz=UTC)
-        self.watcher_enabled = watcher_enabled
+        self.watch_override = watch
+        self.observer: BaseObserver | None = None
+        self._prepare_root(index=True)
 
     def server_info(self) -> dict[str, Any]:
         """Return immutable MCP server process information."""
@@ -35,10 +40,59 @@ class ToolService:
             "context_dir": str(self.config.context_dir),
             "config_path": str(self.config.config_path),
             "started_at": self.started_at.isoformat(),
-            "root_lifecycle": "fixed-at-process-start",
-            "restart_required_after_config_change": True,
-            "watcher_enabled": self.watcher_enabled,
+            "root_lifecycle": "runtime-switchable-via-set_root",
+            "restart_required_after_config_change": False,
+            "watcher_enabled": self.observer is not None,
         }
+
+    def set_root(self, root: str, index: bool = True) -> dict[str, Any]:
+        """Switch the active context root at runtime.
+
+        Args:
+            root: New workspace root.
+            index: Update the index immediately after switching.
+
+        Returns:
+            Updated server info and health report.
+        """
+        candidate = Path(root).expanduser().resolve()
+        if not candidate.exists() or not candidate.is_dir():
+            msg = f"root must be an existing directory: {root}"
+            raise ValueError(msg)
+        self._stop_watcher()
+        self.config = AppConfig.for_root(candidate)
+        self._prepare_root(index=index)
+        return {"server_info": self.server_info(), "health": self.health()}
+
+    def close(self) -> None:
+        """Stop background resources."""
+        self._stop_watcher()
+
+    def _prepare_root(self, index: bool) -> None:
+        """Initialize workspace runtime state and optional watcher."""
+        self.config.context_dir.mkdir(parents=True, exist_ok=True)
+        self.config.cache_dir.mkdir(parents=True, exist_ok=True)
+        self.config.media_history_dir.mkdir(parents=True, exist_ok=True)
+        if not self.config.config_path.exists():
+            self.config.config_path.write_text(default_config_toml(self.config), encoding="utf-8")
+            self.config = AppConfig.for_root(self.config.root)
+        if index:
+            Indexer(self.config).update()
+        should_watch = (
+            self.config.auto_watch if self.watch_override is None else self.watch_override
+        )
+        if should_watch:
+            self.observer = start_workspace_watcher(
+                self.config,
+                debounce_seconds=self.config.debounce_seconds,
+            )
+
+    def _stop_watcher(self) -> None:
+        if self.observer is None:
+            return
+        self.observer.stop()
+        self.observer.join(timeout=5)
+        self.observer = None
 
     def update_index(self) -> dict[str, Any]:
         """Update the workspace index."""

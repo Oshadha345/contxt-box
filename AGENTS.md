@@ -56,6 +56,7 @@ Cheap `context_summary` must be based on filename, folder, and neighbors only. I
 
 - `watch` uses watchdog to debounce filesystem changes.
 - MCP starts a non-blocking watchdog for the active root by default when `auto_watch = true`.
+- MCP root changes during a chat must use `set_root(path)` and then `health`.
 - Watch updates must call the same incremental indexer as `update_index`.
 - Ignore `.git/`, `.contextbox/`, virtual environments, caches, and dependency folders.
 

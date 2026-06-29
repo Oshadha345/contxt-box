@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Add MCP `set_root(path)` for runtime context-root switching during a chat.
+- `set_root` initializes `.contextbox`, updates the index, and restarts the watcher.
+- Update MCP docs to prefer asking for a root once, with current working directory fallback.
+
 ## 0.1.2
 
 - MCP now supports the intuitive current-working-directory root path when `--root` is omitted.

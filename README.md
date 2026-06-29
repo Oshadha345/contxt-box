@@ -173,6 +173,7 @@ Sidecars include the same audit header before extracted content. Status values a
 
 - `update_index()`
 - `server_info()`
+- `set_root(root, index=true)`
 - `health()`
 - `search(query, limit=10)`
 - `get_file(path, depth="metadata" | "full")`

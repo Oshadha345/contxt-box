@@ -1,129 +1,139 @@
 <div align="center">
-  <img src="./logo/logo.svg" alt="ConTXT BOX" width="720" height="auto">
+  <img src="./logo/logo.svg" alt="ConTXT BOX" width="720">
 
   <h1>ConTXT BOX</h1>
-  
-  <p><strong>The AI-powered persistent knowledge base for long-running projects.</strong></p>
+
+  <p><strong>Local-first persistent context for long-running AI work.</strong></p>
 
   <p>
-    Turn any local folder into an intelligent, self-organizing memory layer that seamlessly integrates with Claude Code, Cursor, and other AI agents.
+    <a href="https://github.com/Oshadha345/contxt-box/actions"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Oshadha345/contxt-box/ci.yml?style=flat-square"></a>
+    <a href="https://pypi.org/project/contxt-box/"><img alt="Python" src="https://img.shields.io/badge/python-3.12%2B-3776AB?style=flat-square&logo=python&logoColor=white"></a>
+    <a href="https://github.com/modelcontextprotocol/python-sdk"><img alt="MCP" src="https://img.shields.io/badge/MCP-ready-111827?style=flat-square"></a>
+    <a href="https://github.com/microsoft/markitdown"><img alt="MarkItDown" src="https://img.shields.io/badge/MarkItDown-integrated-2563EB?style=flat-square"></a>
+    <a href="https://github.com/lumina-ai-inc/chunkr"><img alt="Chunkr" src="https://img.shields.io/badge/Chunkr-optional-7C3AED?style=flat-square"></a>
+    <a href="https://github.com/openai/whisper"><img alt="Whisper" src="https://img.shields.io/badge/Whisper-transcription-059669?style=flat-square"></a>
+    <a href="https://ffmpeg.org/"><img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-media-DC2626?style=flat-square"></a>
+    <a href="./LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-black?style=flat-square"></a>
   </p>
 
   <p>
-    <a href="https://github.com/Oshadha345/contxt-box/actions"><img src="https://img.shields.io/github/actions/workflow/status/Oshadha345/contxt-box/ci.yml?style=flat-square&color=00F0FF" alt="CI"></a>
-    <a href="https://github.com/Oshadha345/contxt-box/releases"><img src="https://img.shields.io/github/v/release/Oshadha345/contxt-box?style=flat-square&color=FF007A" alt="Release"></a>
-    <a href="https://github.com/Oshadha345/contxt-box/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Oshadha345/contxt-box?style=flat-square&color=5B21B6" alt="MIT"></a>
-    <img src="https://img.shields.io/badge/Python-3.12+-blue?style=flat-square&logo=python" alt="Python">
-    <img src="https://img.shields.io/badge/MCP-Ready-00F0FF?style=flat-square" alt="MCP">
-  </p>
-
-  <p>
-    <a href="#features">Features</a> • 
-    <a href="#quick-start">Quick Start</a> • 
-    <a href="#how-it-works">How It Works</a> • 
-    <a href="#mcp-tools">MCP Tools</a> • 
+    <a href="#what-is-it">What is it?</a> /
+    <a href="#features">Features</a> /
+    <a href="#quick-start">Quick Start</a> /
+    <a href="#how-it-works">How It Works</a> /
+    <a href="#mcp-tools">MCP Tools</a> /
     <a href="#roadmap">Roadmap</a>
   </p>
 </div>
 
 ---
 
-## What is ConTXT BOX?
+## What Is It?
 
-**ConTXT BOX** is a local-first, MCP-native persistent knowledge base that solves context loss in long-running AI projects.
+ConTXT BOX turns a local folder into an MCP-compatible knowledge base for AI agents. It builds a cheap file index first, extracts expensive context only when requested, caches every extraction permanently, and preserves high-level chat state before useful decisions disappear from the active conversation.
 
-It intelligently indexes your folder (documents, codebases, images, audio, video), extracts high-quality context on demand, auto-preserves chat sessions, and provides clean, structured memory that your AI agents can directly use.
+The package name is `contxtbox`; the distribution and alternate CLI command are `contxt-box`.
 
-## ✨ Features
+## Features
 
-- **Multi-Modal Support** — Documents, PDFs, images, audio, video, and full codebases with smart extraction (MarkItDown, Chunkr, Vision, Whisper, FFmpeg).
-- **Lazy + Intelligent Indexing** — Cheap metadata by default. Full OCR, transcription, or vision only when needed — results cached permanently.
-- **Automatic Chat Preservation** — High-level context extraction when sessions near token limits.
-- **Smart Reorganization** — AI-powered folder suggestions with safe previews and undo.
-- **MCP-First Design** — Native integration with Claude Code, Cursor, and other agents.
-- **Token-Efficient** — Ponytail-inspired strict rules and structured outputs.
-- **Private & Local** — Everything runs on your machine. Full Git compatibility.
+- Local-first `.contextbox/` memory layer with Git-friendly defaults.
+- Lazy metadata indexing for codebases, documents, images, audio, and video.
+- On-demand extraction through [MarkItDown](https://github.com/microsoft/markitdown), optional [Chunkr](https://github.com/lumina-ai-inc/chunkr), [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), [faster-whisper](https://github.com/SYSTRAN/faster-whisper), and [FFmpeg](https://ffmpeg.org/).
+- Permanent JSON cache keyed by workspace-relative paths.
+- MCP tools for Claude Code, Cursor, and other MCP clients.
+- Preview-only reorganization plans before any file movement.
+- Ponytail and gstack inspired agent rules: minimal, structured, scoped, and easy to review.
 
-## 🚀 Quick Start
-
-### 1. Installation
+## Quick Start
 
 ```bash
-# Recommended: uv
-uv tool install contxt-box
-
-# or pip
-pip install contxt-box
+uv sync
+uv run contxtbox --help
+uv run contxtbox init
+uv run contxtbox index
+uv run contxtbox search "authentication flow"
+uv run contxtbox pull-context "continue login feature"
+uv run contxtbox mcp
 ```
 
-### 2. Initialize in your project
+The command `uv run contxt-box --help` is also installed.
+
+Install the full media/vector stack when you need OCR, transcription, video processing, embeddings, or watch mode:
 
 ```bash
-cd /path/to/your-awesome-project
-contxt-box init
+uv sync --extra all
 ```
 
-### 3. Index files
+## How It Works
 
-```bash
-contxt-box update-index
+```text
+workspace/
+|-- source files, docs, media
+`-- .contextbox/
+    |-- index.json          lazy metadata index
+    |-- cache/              permanent extraction results
+    `-- preservation.jsonl  compact chat summaries
 ```
 
-### 4. Use with your AI agents
+### Pipeline
 
-```bash
-# Search
-contxt-box search "authentication flow"
+1. `init` creates the local runtime directory.
+2. `index` scans file metadata, hashes content, classifies media type, and skips `.git`, `.venv`, `node_modules`, and `.contextbox`.
+3. `search` performs fast metadata search without opening heavy files.
+4. `extract-media` resolves paths securely inside the workspace, then selects a lazy extractor:
+   - text/code: direct UTF-8 read for small files,
+   - PDF/documents: Chunkr when `CHUNKR_API_KEY` is set, otherwise MarkItDown,
+   - images: Pillow plus pytesseract OCR, with MarkItDown fallback,
+   - audio: faster-whisper,
+   - video: FFmpeg audio normalization plus faster-whisper.
+5. `pull-context` searches, extracts only matching files, and emits compact context blocks.
+6. `preserve` appends durable chat summaries to JSONL.
+7. `reorganize` returns a deterministic preview plan. It does not move files.
 
-# Pull clean context
-contxt-box pull-context "continue login feature"
+## MCP Tools
 
-# Start MCP server
-contxt-box mcp --start
-```
+The MCP server exposes:
 
-## 📖 How It Works
-
-ConTXT BOX augments your project folder with a lightweight `.contextbox/` layer while keeping everything human-readable.
-
-- **Indexing** → Automatic detection of changes with smart metadata.
-- **Extraction** → Tiered processing (cheap → full vision/transcription).
-- **Memory** → Auto chat summaries + cached media contexts.
-- **Retrieval** → Fast search + clean context blocks for agents.
-
-## 🛠️ MCP Tools
-
-Your AI agents can directly call:
-
-- `update_index`
-- `search(query)`
-- `get_file(path, depth)`
-- `pull_context(task)`
-- `extract_media(path, force)`
+- `update_index()`
+- `search(query, limit=10)`
+- `get_file(path, depth=0)`
+- `pull_context(task, limit=5)`
+- `extract_media(path, force=false)`
 - `reorganize(instruction)`
-- `auto_preserve_context()`
+- `auto_preserve_context(summary, metadata=null)`
 
-## 📸 Screenshots
+Start it with:
 
-*(Add screenshots/GIFs here showing CLI, MCP in action, media extraction, etc.)*
+```bash
+uv run contxtbox mcp
+```
+
+## Attribution
+
+ConTXT BOX integrates with or is inspired by these projects:
+
+- [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk), MIT.
+- [MarkItDown](https://github.com/microsoft/markitdown), MIT.
+- [Chunkr](https://github.com/lumina-ai-inc/chunkr), AGPL-3.0 or commercial for the server; [`chunkr-ai`](https://pypi.org/project/chunkr-ai/) Python client is MIT.
+- [faster-whisper](https://github.com/SYSTRAN/faster-whisper), MIT, and [OpenAI Whisper](https://github.com/openai/whisper), MIT.
+- [ffmpeg-python](https://github.com/kkroening/ffmpeg-python), Apache-2.0, and [FFmpeg](https://www.ffmpeg.org/legal.html), LGPL/GPL depending on build flags.
+- [Pillow](https://github.com/python-pillow/Pillow), PIL-style license.
+- [pytesseract](https://github.com/madmaze/pytesseract) and [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), Apache-2.0.
+- [sentence-transformers](https://github.com/huggingface/sentence-transformers), Apache-2.0 library with model-specific licenses.
+- [ChromaDB](https://github.com/chroma-core/chroma), Apache-2.0.
+- [watchdog](https://github.com/gorakhargosh/watchdog), Apache-2.0.
+- [gstack](https://github.com/garrytan/gstack), MIT, as developer workflow inspiration.
+- [Ponytail](https://github.com/DietrichGebert/ponytail), MIT, as minimal agent behavior inspiration.
 
 ## Roadmap
 
-- [x] Core CLI + Index
-- [x] Multi-modal extraction
-- [x] MCP server
-- [ ] VS Code extension
-- [ ] Advanced embeddings & RAG
-- [ ] Team collaboration features
-
-## Contributing
-
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+- Strict CLI and MCP contracts.
+- Watch mode with watchdog debounce.
+- ChromaDB-backed semantic retrieval.
+- Rich Chunkr layout chunks with bounding boxes.
+- Safe apply/undo flow for reorganization.
+- First-class agent chat preservation triggers.
 
 ## License
 
-MIT © [Oshadha345](https://github.com/Oshadha345)
-
----
-
-**Made with ❤️ for the AI developer community**
+MIT. See [LICENSE](./LICENSE).

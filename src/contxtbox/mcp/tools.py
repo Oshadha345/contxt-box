@@ -1,0 +1,75 @@
+"""MCP-callable tool implementations."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from contxtbox.config import AppConfig
+from contxtbox.core.context import ContextPuller
+from contxtbox.core.indexer import Indexer
+from contxtbox.core.preservation import PreservationStore
+from contxtbox.core.reorg import Reorganizer
+from contxtbox.media.extractor import MediaExtractor
+from contxtbox.utils.paths import resolve_workspace_path
+
+
+class ToolService:
+    """Application service used by CLI and MCP transports."""
+
+    def __init__(self, config: AppConfig) -> None:
+        """Initialize service dependencies."""
+        self.config = config
+
+    def update_index(self) -> dict[str, Any]:
+        """Update the workspace index."""
+        index = Indexer(self.config).update()
+        return {
+            "root": index.root,
+            "files": len(index.files),
+            "updated_at": index.updated_at.isoformat(),
+        }
+
+    def search(self, query: str, limit: int = 10) -> list[dict[str, Any]]:
+        """Search indexed files."""
+        return [
+            record.model_dump(mode="json") for record in Indexer(self.config).search(query, limit)
+        ]
+
+    def get_file(self, path: str, depth: int = 0) -> dict[str, Any]:
+        """Return file metadata and optionally nearby directory entries."""
+        resolved = resolve_workspace_path(self.config.root, path)
+        if not resolved.exists():
+            msg = f"path does not exist: {path}"
+            raise FileNotFoundError(msg)
+        data: dict[str, Any] = {
+            "path": resolved.relative_to(self.config.root).as_posix(),
+            "is_file": resolved.is_file(),
+            "size": resolved.stat().st_size if resolved.is_file() else None,
+        }
+        if depth > 0 and resolved.is_dir():
+            data["children"] = sorted(child.name for child in resolved.iterdir())
+        return data
+
+    def pull_context(self, task: str, limit: int = 5) -> str:
+        """Pull task-relevant context."""
+        return ContextPuller(self.config).pull(task, limit=limit)
+
+    def extract_media(self, path: str, force: bool = False) -> dict[str, Any]:
+        """Extract media context on demand."""
+        return MediaExtractor(self.config).extract(path, force=force).model_dump(mode="json")
+
+    def reorganize(self, instruction: str) -> dict[str, Any]:
+        """Return a preview-only reorganization plan."""
+        return Reorganizer(self.config).preview(instruction).model_dump(mode="json")
+
+    def auto_preserve_context(
+        self, summary: str, metadata: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        """Persist a compact chat summary."""
+        return PreservationStore(self.config).preserve(summary, metadata)
+
+
+def service_for_cwd(cwd: Path | None = None) -> ToolService:
+    """Create a service for the current workspace."""
+    return ToolService(AppConfig.for_root(cwd or Path.cwd()))

@@ -1,0 +1,29 @@
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[lint]
+select = [
+  "A",
+  "ANN",
+  "ARG",
+  "B",
+  "C4",
+  "DTZ",
+  "E",
+  "F",
+  "I",
+  "N",
+  "PL",
+  "PTH",
+  "RUF",
+  "S",
+  "SIM",
+  "T20",
+  "UP",
+  "W",
+]
+ignore = ["ANN401"]
+
+[lint.per-file-ignores]
+"src/tests/**/*.py" = ["S101"]

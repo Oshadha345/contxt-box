@@ -1,0 +1,125 @@
+[project]
+name = "contxt-box"
+version = "0.1.0"
+description = "Local-first MCP-compatible persistent knowledge base and media contextualization system."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "ConTXT BOX contributors" }]
+keywords = ["mcp", "knowledge-base", "context", "media", "ai", "local-first"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Text Processing :: Indexing",
+]
+dependencies = [
+  "typer>=0.12.5",
+  "pydantic>=2.9.0",
+  "orjson>=3.10.7",
+  "structlog>=24.4.0",
+  "mcp>=1.2.0",
+]
+
+[project.optional-dependencies]
+media = [
+  "markitdown[all]>=0.1.0",
+  "chunkr-ai>=0.1.0",
+  "faster-whisper>=1.0.3",
+  "pillow>=10.4.0",
+  "pytesseract>=0.3.13",
+  "ffmpeg-python>=0.2.0",
+]
+vector = [
+  "sentence-transformers>=3.0.1",
+  "chromadb>=0.5.5",
+]
+watch = [
+  "watchdog>=4.0.2",
+]
+dev = [
+  "pytest>=8.3.2",
+  "ruff>=0.6.4",
+  "black>=24.8.0",
+  "mypy>=1.11.2",
+]
+all = [
+  "markitdown[all]>=0.1.0",
+  "chunkr-ai>=0.1.0",
+  "faster-whisper>=1.0.3",
+  "pillow>=10.4.0",
+  "pytesseract>=0.3.13",
+  "ffmpeg-python>=0.2.0",
+  "sentence-transformers>=3.0.1",
+  "chromadb>=0.5.5",
+  "watchdog>=4.0.2",
+]
+
+[project.urls]
+Homepage = "https://github.com/Oshadha345/contxt-box"
+Repository = "https://github.com/Oshadha345/contxt-box"
+Issues = "https://github.com/Oshadha345/contxt-box/issues"
+
+[project.scripts]
+contxtbox = "contxtbox.cli:app"
+contxt-box = "contxtbox.cli:app"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/contxtbox"]
+
+[tool.pytest.ini_options]
+testpaths = ["src/tests"]
+addopts = "-q"
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_return_any = true
+disallow_any_generics = true
+no_implicit_reexport = true
+plugins = ["pydantic.mypy"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+  "A",
+  "ANN",
+  "ARG",
+  "B",
+  "C4",
+  "DTZ",
+  "E",
+  "F",
+  "I",
+  "N",
+  "PL",
+  "PTH",
+  "RUF",
+  "S",
+  "SIM",
+  "T20",
+  "UP",
+  "W",
+]
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/tests/**/*.py" = ["S101"]
